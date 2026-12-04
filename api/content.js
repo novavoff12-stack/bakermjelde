@@ -25,7 +25,59 @@ function rens(inn = {}) {
 
 const bilderI = d => [d.hero, ...(d.fliser || []).map(f => f.bilde), ...(d.kategorier || []).flatMap(c => [c.bilde, ...c.produkter.map(p => p.bilde)])].filter(Boolean);
 
+// Direkte tilkobling til Redis (REDIS_URL), uten ekstra pakker
+function redisTcp(adresse, cmd) {
+  const u = new URL(adresse);
+  const valg = { host: u.hostname, port: Number(u.port) || 6379 };
+  const kommandoer = u.password
+    ? [['AUTH', decodeURIComponent(u.username) || 'default', decodeURIComponent(u.password)], cmd]
+    : [cmd];
+  const kod = c => `*${c.length}\r\n` + c.map(a => `$${Buffer.byteLength(String(a))}\r\n${a}\r\n`).join('');
+
+  // Leser ett svar fra posisjon i. Returnerer undefined hvis svaret ikke er komplett.
+  function les(buf, i) {
+    const slutt = buf.indexOf('\r\n', i);
+    if (slutt < 0) return;
+    const type = String.fromCharCode(buf[i]), linje = buf.toString('utf8', i + 1, slutt), neste = slutt + 2;
+    if (type === '+') return { verdi: linje, neste };
+    if (type === ':') return { verdi: Number(linje), neste };
+    if (type === '-') return { feil: linje, neste };
+    if (type !== '$') return { feil: 'Ukjent svar', neste };
+    const n = Number(linje);
+    if (n < 0) return { verdi: null, neste };
+    if (buf.length < neste + n + 2) return;
+    return { verdi: buf.toString('utf8', neste, neste + n), neste: neste + n + 2 };
+  }
+
+  return new Promise((ok, avvis) => {
+    const send = () => sokkel.write(kommandoer.map(kod).join(''));
+    const sokkel = u.protocol === 'rediss:'
+      ? require('tls').connect({ ...valg, servername: u.hostname }, send)
+      : require('net').connect(valg, send);
+    const deler = [];
+    const stopp = melding => { sokkel.destroy(); avvis(new Error(melding)); };
+    sokkel.setTimeout(8000, () => stopp('Databasen svarer ikke'));
+    sokkel.on('error', () => stopp('Databasefeil'));
+    sokkel.on('close', () => avvis(new Error('Databasefeil')));
+    sokkel.on('data', d => {
+      deler.push(d);
+      const buf = Buffer.concat(deler);
+      let i = 0, svar;
+      for (let n = 0; n < kommandoer.length; n++) {
+        svar = les(buf, i);
+        if (!svar) return;
+        if (svar.feil) return stopp('Databasefeil');
+        i = svar.neste;
+      }
+      ok(svar.verdi);
+      sokkel.end();
+    });
+  });
+}
+
 async function redis(...cmd) {
+  const navn = Object.keys(process.env).find(k => k.endsWith('REDIS_URL') && /^rediss?:/.test(process.env[k]));
+  if (navn) return redisTcp(process.env[navn], cmd);
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) throw new Error('Database mangler');
