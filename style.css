@@ -1,0 +1,90 @@
+:root{--bg:#fffdf9;--ink:#22201c;--muted:#6b665e;--accent:#1f4a3d;--smor:#ffdc8a;--line:#ebe5da;--mork:#2b1d14}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1}
+a{color:inherit}
+img{display:block;max-width:100%}
+.inn{width:min(1160px,100% - 32px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .inn{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 20px;padding:18px 0}
+.logo{font:600 1.7rem "Cormorant Garamond",Georgia,serif;text-decoration:none;letter-spacing:.02em}
+nav{display:flex;gap:24px;font-size:.75rem;text-transform:uppercase;letter-spacing:.14em}
+nav a{text-decoration:none}
+nav a:hover{color:var(--accent)}
+.hero{min-height:min(78vh,760px);display:flex;align-items:center;color:#fff;background:var(--mork) center/cover}
+.hero h1{font-size:clamp(3rem,8vw,6rem);max-width:12ch;white-space:pre-line}
+.hero p{margin-top:20px;font-size:1.15rem;max-width:44ch}
+.knapp{display:inline-block;margin-top:32px;padding:14px 32px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;font:600 .75rem Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em;text-decoration:none}
+.knapp.lys{background:transparent;color:var(--ink);border-color:var(--line);margin-top:12px;padding:9px 16px}
+section{padding:96px 0 0;scroll-margin-top:60px}
+.merke{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
+h2{font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:32px}
+.rutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+.kategori{position:relative;display:flex;align-items:flex-end;aspect-ratio:4/5;padding:28px;color:#fff;text-decoration:none;overflow:hidden;background:#3a2a1e}
+.kategori img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.kategori:hover img{transform:scale(1.05)}
+.kategori::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000b)}
+.kategori div{position:relative;z-index:1}
+.kategori h3{font-size:2.1rem}
+.kategori span{font-size:.72rem;text-transform:uppercase;letter-spacing:.16em}
+.produkt{background:#fff;border:1px solid var(--line)}
+.produkt img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.produkt div{padding:22px}
+.produkt h3{font-size:1.6rem}
+.produkt p{color:var(--muted);white-space:pre-line}
+.produkt b{display:block;margin-top:10px;color:var(--accent)}
+.tilbake{display:inline-block;margin-bottom:20px}
+#om p{max-width:65ch;white-space:pre-line;font-size:1.1rem}
+.to{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;border-top:1px solid var(--line);padding-top:32px;overflow-wrap:anywhere}
+.to h3{font-size:1.5rem;margin-bottom:10px}
+footer{margin-top:110px;padding:44px 0;background:var(--mork);color:#d9cfc5;text-align:center}
+.admin{max-width:720px;margin:32px auto 80px}
+.boks{background:#fff;border:1px solid var(--line);padding:20px;margin-top:16px}
+.boks .boks{background:var(--bg)}
+label{display:block;margin-top:14px;font-weight:600;font-size:.88rem}
+input,textarea{width:100%;margin-top:5px;padding:11px;border:1px solid var(--line);font:inherit;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.forhand{max-height:140px;margin-top:8px}
+.lagrelinje{position:sticky;bottom:0;background:var(--bg);padding:8px 0 14px;border-top:1px solid var(--line)}
+.lagrelinje .knapp{margin-top:6px}
+#status{color:var(--accent);font-weight:600}
+
+/* Forside */
+body{font-family:"Nunito Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Nunito Sans",system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:0}
+.knapp{border-radius:99px;font-family:inherit;font-size:.9rem;text-transform:none;letter-spacing:0}
+.knapp.ramme{background:transparent;color:inherit;border:2px solid currentColor}
+.banner{background:var(--accent);color:#fff;text-align:center;padding:9px 16px;font-weight:600}
+.banner:empty{display:none}
+header{position:static}
+header .topplinje{display:grid;grid-template-columns:1fr auto 1fr;padding:22px 0 14px}
+header nav{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:600}
+header .hoyre{justify-content:flex-end}
+.logo{font:400 2.1rem "Playfair Display",Georgia,serif;white-space:nowrap}
+header .kategorimeny{justify-content:center;flex-wrap:wrap;gap:6px 34px;padding-bottom:18px;font-weight:400}
+.hero{flex-direction:column;justify-content:center;text-align:center;padding:60px 16px;min-height:min(72vh,700px)}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);max-width:18ch;text-shadow:0 2px 18px #0006}
+.hero p{margin-top:12px;font-size:1.3rem}
+.hero .knapp{background:var(--smor);border-color:var(--smor);color:var(--ink)}
+.merke{font:600 1.9rem Caveat,cursive;text-transform:none;letter-spacing:0;color:inherit}
+.fliser{display:grid;grid-template-columns:1fr 1fr}
+.flis{position:relative;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;overflow:hidden}
+.flis h2{margin:0;font-size:clamp(2rem,4vw,3.2rem)}
+.farge{background:var(--accent);color:#fff}
+.farge .knapp{color:var(--smor)}
+.foto{background:#c9a477;color:#fff}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto span{font:600 2.6rem Caveat,cursive}
+.velkomst{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,8vw,140px);padding-top:110px}
+.velkomst .stor{font:400 clamp(1.7rem,3vw,2.4rem)/1.4 "Playfair Display",Georgia,serif}
+.velkomst p{white-space:pre-line}
+.kategori{border-radius:4px}
+.admin h2,.admin h3{text-transform:none}
+@media(max-width:760px){
+  .fliser,.velkomst{grid-template-columns:1fr}
+  .flis{min-height:300px}
+  header .topplinje{grid-template-columns:1fr;justify-items:center;gap:8px}
+  .logo{order:-1}
+}

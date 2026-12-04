@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baker Mjelde</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=Playfair+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="banner" data-f="banner"></div>
+<header>
+  <div class="inn topplinje">
+    <nav><a href="#om">Om oss</a><a href="#besok">Besøk oss</a></nav>
+    <a class="logo" href="#topp">Baker Mjelde</a>
+    <nav class="hoyre"><a href="#besok">Kontakt</a></nav>
+  </div>
+  <nav class="inn kategorimeny" id="meny" aria-label="Kategorier"></nav>
+</header>
+<main id="topp">
+  <div class="hero" id="hero">
+    <div class="merke" data-f="merke"></div>
+    <h1 data-f="tittel"></h1>
+    <p data-f="ingress"></p>
+    <a class="knapp" href="#utvalg" data-f="knapp"></a>
+  </div>
+  <div class="fliser" id="fliser"></div>
+  <div class="velkomst inn"><p class="stor" data-f="velkomst"></p>
+    <div><p data-f="om2"></p><a class="knapp ramme" href="#besok">Finn oss →</a></div>
+  </div>
+  <section id="utvalg" class="inn">
+    <a class="tilbake" id="tilbake" href="#utvalg" hidden>← Alle kategorier</a>
+    <h2 id="utvalgtittel">Utvalget vårt</h2>
+    <div class="rutenett" id="liste"></div>
+  </section>
+  <section id="om" class="inn"><h2>Om oss</h2><p data-f="om"></p></section>
+  <section id="besok" class="inn"><h2>Besøk oss</h2>
+    <div class="to">
+      <div><h3>Åpningstider</h3>
+        <p>Mandag–fredag: <span data-f="hverdag"></span></p>
+        <p>Lørdag: <span data-f="lordag"></span></p>
+        <p>Søndag: <span data-f="sondag"></span></p>
+      </div>
+      <div><h3>Kontakt</h3><p data-f="adresse"></p><p data-f="telefon"></p><p data-f="epost"></p></div>
+    </div>
+  </section>
+</main>
+<footer>Baker Mjelde</footer>
+<script src="felt.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let data={};
+function bilde(id,alt){const i=el('img');i.src=bildeUrl(id);i.alt=alt;i.loading='lazy';return i}
+function utvalg(){
+  const kat=data.kategorier||STANDARD_KATEGORIER;
+  const treff=location.hash.match(/^#kategori-(\d+)$/), valgt=treff&&kat[treff[1]];
+  $('tilbake').hidden=!valgt;
+  $('utvalgtittel').textContent=valgt?valgt.navn:'Utvalget vårt';
+  $('liste').replaceChildren(...(valgt
+    ? valgt.produkter.map(p=>{
+        const k=el('article','produkt'),t=el('div');
+        if(p.bilde)k.append(bilde(p.bilde,p.navn));
+        t.append(el('h3','',p.navn),el('p','',p.beskrivelse),el('b','',p.pris));k.append(t);return k;
+      })
+    : kat.map((c,i)=>{
+        const a=el('a','kategori'),t=el('div');a.href='#kategori-'+i;
+        if(c.bilde)a.append(bilde(c.bilde,''));
+        t.append(el('h3','',c.navn),el('span','','Se produktene →'));a.append(t);return a;
+      })));
+  if(valgt&&!valgt.produkter.length)$('liste').append(el('p','','Produktene kommer snart.'));
+  if(valgt)$('utvalg').scrollIntoView();
+}
+function vis(d){
+  data=d;
+  for(const [k,,std] of FELT)for(const e of document.querySelectorAll('[data-f="'+k+'"]'))e.textContent=d[k]||std;
+  document.querySelector('[data-f="om2"]').textContent=d.om&&d.om!=='Kommer snart.'?d.om:'Kom innom oss for noe nybakt.';
+  $('meny').replaceChildren(...(d.kategorier||STANDARD_KATEGORIER).map((c,i)=>{const a=el('a','',c.navn);a.href='#kategori-'+i;return a}));
+  $('fliser').replaceChildren(...(d.fliser||STANDARD_FLISER).flatMap((f,i)=>{
+    const tekst=el('div','flis farge'),k=el('a','knapp ramme',f.knapp);k.href=f.lenke;
+    tekst.append(el('div','merke',f.merke),el('h2','',f.tittel));if(f.knapp)tekst.append(k);
+    const foto=el('div','flis foto');if(f.bilde)foto.append(bilde(f.bilde,f.tittel));else foto.append(el('span','',f.tittel));
+    return i%2&&matchMedia('(min-width:761px)').matches?[tekst,foto]:[foto,tekst];
+  }));
+  if(d.hero)$('hero').style.backgroundImage='linear-gradient(#0006,#0006),url("'+bildeUrl(d.hero)+'")';
+  utvalg();
+}
+vis({});
+addEventListener('hashchange',utvalg);
+fetch('/api/content').then(r=>r.ok?r.json():{}).then(vis).catch(()=>{});
+</script>
+</body>
+</html>

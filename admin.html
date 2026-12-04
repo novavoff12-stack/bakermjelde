@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin – Baker Mjelde</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=Playfair+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="inn admin">
+  <form id="login" class="boks">
+    <h2>Logg inn</h2>
+    <label>Brukernavn<input id="bruker" autocomplete="username" required></label>
+    <label>Passord<input id="passord" type="password" autocomplete="current-password" required></label>
+    <button class="knapp">Logg inn</button>
+  </form>
+  <form id="rediger" hidden>
+    <h2>Rediger siden</h2>
+    <p><a href="/" target="_blank">Åpne nettsiden</a></p>
+    <div class="boks"><h3>Forside</h3><div id="forside"></div></div>
+    <div class="boks"><h3>Fliser på forsiden</h3><div id="fliser"></div>
+      <button type="button" class="knapp lys" id="nyflis">+ Ny flis</button></div>
+    <div class="boks"><h3>Kategorier og produkter</h3><div id="kategorier"></div>
+      <button type="button" class="knapp lys" id="nykategori">+ Ny kategori</button></div>
+    <div class="boks"><h3>Om oss, åpningstider og kontakt</h3><div id="resten"></div></div>
+    <div class="lagrelinje"><button class="knapp" id="lagre">Lagre endringer</button></div>
+  </form>
+  <p id="status" role="status"></p>
+</main>
+<script src="felt.js"></script>
+<script>
+const $=id=>document.getElementById(id), status=t=>$('status').textContent=t;
+let auth='', data={}, opplastinger=0;
+async function kall(method,url,body){
+  const r=await fetch(url,{method,headers:{Authorization:auth,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.feil||'Noe gikk galt ('+r.status+')');
+  return d;
+}
+function felt(obj,nokkel,navn,stor){
+  const l=el('label','',navn),i=el(stor?'textarea':'input');
+  i.value=obj[nokkel]||'';i.maxLength=2000;i.name=nokkel;i.oninput=()=>obj[nokkel]=i.value;l.append(i);return l;
+}
+async function krymp(fil){
+  const b=await createImageBitmap(fil),s=Math.min(1,1600/Math.max(b.width,b.height)),c=el('canvas');
+  c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+  let q=.85,u=c.toDataURL('image/jpeg',q);
+  while(u.length>600000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
+  return u;
+}
+function bildefelt(obj,nokkel,navn){
+  const w=el('div'),l=el('label','',navn),i=el('input'),img=el('img','forhand'),fjern=el('button','knapp lys','Fjern bilde');
+  i.type='file';i.accept='image/*';fjern.type='button';
+  const oppdater=()=>{img.hidden=fjern.hidden=!obj[nokkel];if(obj[nokkel])img.src=bildeUrl(obj[nokkel])};
+  i.onchange=async()=>{
+    if(!i.files[0])return;
+    opplastinger++;$('lagre').disabled=true;status('Laster opp bilde …');
+    try{
+      obj[nokkel]=(await kall('POST','/api/content?bilde=ny',{data:await krymp(i.files[0])})).id;
+      oppdater();status('Bildet er lastet opp. Husk å lagre.');
+    }catch(e){status('Kunne ikke laste opp: '+e.message)}
+    $('lagre').disabled=--opplastinger>0;
+  };
+  fjern.onclick=()=>{obj[nokkel]='';i.value='';oppdater()};
+  l.append(i);w.append(l,img,fjern);oppdater();return w;
+}
+function slett(liste,i,tekst){
+  const b=el('button','knapp lys',tekst);b.type='button';
+  b.onclick=()=>{if(confirm(tekst+'?')){liste.splice(i,1);tegnKategorier()}};return b;
+}
+function tegnFliser(){
+  $('fliser').replaceChildren(...data.fliser.map((f,i)=>{
+    const b=el('div','boks'),x=el('button','knapp lys','Slett flis');x.type='button';
+    x.onclick=()=>{if(confirm('Slett flis?')){data.fliser.splice(i,1);tegnFliser()}};
+    b.append(felt(f,'merke','Håndskrevet tekst'),felt(f,'tittel','Overskrift'),felt(f,'knapp','Knappetekst'),
+      felt(f,'lenke','Lenke (#utvalg, #kategori-0, #om, #besok eller https://…)'),bildefelt(f,'bilde','Bilde'),x);
+    return b;
+  }));
+}
+function tegnKategorier(){
+  $('kategorier').replaceChildren(...data.kategorier.map((c,ci)=>{
+    const boks=el('div','boks'),ny=el('button','knapp lys','+ Nytt produkt');ny.type='button';
+    ny.onclick=()=>{c.produkter.push({navn:'',beskrivelse:'',pris:'',bilde:''});tegnKategorier()};
+    boks.append(felt(c,'navn','Kategorinavn'),bildefelt(c,'bilde','Kategoribilde'),
+      ...c.produkter.map((p,pi)=>{const b=el('div','boks');
+        b.append(felt(p,'navn','Produktnavn'),felt(p,'beskrivelse','Beskrivelse',true),felt(p,'pris','Pris'),bildefelt(p,'bilde','Produktbilde'),slett(c.produkter,pi,'Slett produkt'));return b}),
+      ny,document.createTextNode(' '),slett(data.kategorier,ci,'Slett kategori'));
+    return boks;
+  }));
+}
+$('nyflis').onclick=()=>{data.fliser.push({merke:'',tittel:'',knapp:'',lenke:'#utvalg',bilde:''});tegnFliser()};
+$('nykategori').onclick=()=>{data.kategorier.push({navn:'',bilde:'',produkter:[]});tegnKategorier()};
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  const bytes=new TextEncoder().encode($('bruker').value+':'+$('passord').value);
+  auth='Basic '+btoa(String.fromCharCode(...bytes));
+  try{
+    data=await kall('GET','/api/content?admin=1');
+    for(const [k,,std] of FELT)data[k]=data[k]||std;
+    data.fliser=data.fliser||structuredClone(STANDARD_FLISER);
+    tegnFliser();
+    data.kategorier=data.kategorier||structuredClone(STANDARD_KATEGORIER);
+    const lag=([k,navn])=>felt(data,k,navn,['tittel','ingress','om','velkomst'].includes(k));
+    $('forside').replaceChildren(bildefelt(data,'hero','Stort bilde på forsiden'),...FELT.slice(0,6).map(lag));
+    $('resten').replaceChildren(...FELT.slice(6).map(lag));
+    tegnKategorier();$('login').hidden=true;$('rediger').hidden=false;status('');
+  }catch(err){status(err.message)}
+};
+$('rediger').onsubmit=async e=>{
+  e.preventDefault();
+  try{await kall('POST','/api/content',data);status('Lagret!')}catch(err){status(err.message)}
+};
+</script>
+</body>
+</html>
